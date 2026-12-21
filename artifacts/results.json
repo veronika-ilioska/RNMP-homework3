@@ -1,0 +1,104 @@
+{
+  "training_rows": 162390,
+  "validation_fraction": 0.2,
+  "selection_metric": "F1 for Diabetes_binary=1",
+  "candidates": [
+    {
+      "candidate": "Logistic Regression 1",
+      "params": {
+        "maxIter": 50,
+        "regParam": 0.001,
+        "elasticNetParam": 0.0
+      },
+      "f1": 0.4392537694863276,
+      "run_id": "b287603806b041448c9b539982bfde0e"
+    },
+    {
+      "candidate": "Logistic Regression 2",
+      "params": {
+        "maxIter": 50,
+        "regParam": 0.01,
+        "elasticNetParam": 0.5
+      },
+      "f1": 0.43913398692810457,
+      "run_id": "df3cefdcb5234f5d82f397a6192b4470"
+    },
+    {
+      "candidate": "Logistic Regression 3",
+      "params": {
+        "maxIter": 50,
+        "regParam": 0.05,
+        "elasticNetParam": 1.0
+      },
+      "f1": 0.42525580234589466,
+      "run_id": "fa28f906185746fdb5c872c8927b4b5f"
+    },
+    {
+      "candidate": "Random Forest 1",
+      "params": {
+        "numTrees": 30,
+        "maxDepth": 5
+      },
+      "f1": 0.42543645762215937,
+      "run_id": "3b9bb9548f504ae2a4b968971d4566f2"
+    },
+    {
+      "candidate": "Random Forest 2",
+      "params": {
+        "numTrees": 45,
+        "maxDepth": 8
+      },
+      "f1": 0.4374382288989919,
+      "run_id": "d7979a7e861f4910a49039ccdecc6748"
+    },
+    {
+      "candidate": "Random Forest 3",
+      "params": {
+        "numTrees": 60,
+        "maxDepth": 10
+      },
+      "f1": 0.44338461538461543,
+      "run_id": "7615c328e7cc42038e4fee7b864b7cc6"
+    },
+    {
+      "candidate": "Gradient-Boosted Trees 1",
+      "params": {
+        "maxIter": 25,
+        "maxDepth": 3
+      },
+      "f1": 0.43315273100014645,
+      "run_id": "b942f6133c89478293017839dd1c3510"
+    },
+    {
+      "candidate": "Gradient-Boosted Trees 2",
+      "params": {
+        "maxIter": 35,
+        "maxDepth": 5
+      },
+      "f1": 0.43625342197888156,
+      "run_id": "e0f6ec5f36b047cf963c2de5d1332940"
+    },
+    {
+      "candidate": "Gradient-Boosted Trees 3",
+      "params": {
+        "maxIter": 45,
+        "maxDepth": 6
+      },
+      "f1": 0.4373916918354211,
+      "run_id": "d755fea74b6a4bb082fa90d71879614c"
+    }
+  ],
+  "best": {
+    "candidate": "Random Forest 3",
+    "params": {
+      "numTrees": 60,
+      "maxDepth": 10
+    },
+    "f1": 0.44338461538461543,
+    "run_id": "7615c328e7cc42038e4fee7b864b7cc6"
+  },
+  "registered_model": {
+    "name": "brfss2015-diabetes-classifier",
+    "version": 4
+  }
+}

@@ -1,0 +1,42 @@
+artifact_path: model
+flavors:
+  python_function:
+    data: sparkml
+    env:
+      conda: conda.yaml
+      virtualenv: python_env.yaml
+    loader_module: mlflow.spark
+    python_version: 3.12.15
+  spark:
+    code: null
+    model_class: pyspark.ml.pipeline.PipelineModel
+    model_data: sparkml
+    pyspark_version: 3.5.8
+is_signature_from_type_hint: false
+mlflow_version: 3.6.0
+model_id: null
+model_size_bytes: 6215
+model_uuid: 8d68a6c57d244e4382f7aaed549de789
+prompts: null
+run_id: 106ab92b248540a382d92be0593f1be2
+signature:
+  inputs: '[{"type": "double", "name": "HighBP", "required": true}, {"type": "double",
+    "name": "HighChol", "required": true}, {"type": "double", "name": "CholCheck",
+    "required": true}, {"type": "double", "name": "BMI", "required": true}, {"type":
+    "double", "name": "Smoker", "required": true}, {"type": "double", "name": "Stroke",
+    "required": true}, {"type": "double", "name": "HeartDiseaseorAttack", "required":
+    true}, {"type": "double", "name": "PhysActivity", "required": true}, {"type":
+    "double", "name": "Fruits", "required": true}, {"type": "double", "name": "Veggies",
+    "required": true}, {"type": "double", "name": "HvyAlcoholConsump", "required":
+    true}, {"type": "double", "name": "AnyHealthcare", "required": true}, {"type":
+    "double", "name": "NoDocbcCost", "required": true}, {"type": "double", "name":
+    "GenHlth", "required": true}, {"type": "double", "name": "MentHlth", "required":
+    true}, {"type": "double", "name": "PhysHlth", "required": true}, {"type": "double",
+    "name": "DiffWalk", "required": true}, {"type": "double", "name": "Sex", "required":
+    true}, {"type": "double", "name": "Age", "required": true}, {"type": "double",
+    "name": "Education", "required": true}, {"type": "double", "name": "Income", "required":
+    true}]'
+  outputs: '[{"type": "double", "required": true}]'
+  params: null
+type_hint_from_example: false
+utc_time_created: '2026-12-21 09:27:40.971794'
