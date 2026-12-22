@@ -1,0 +1,81 @@
+name: hw3-health-online
+
+services:
+  # ZooKeeper and the inside/outside listeners follow the original HW1 course stack.
+  zookeeper:
+    image: zookeeper:3.9.4
+    volumes:
+      - zookeeper-data:/data
+      - zookeeper-log:/datalog
+    healthcheck:
+      test: ["CMD", "zkServer.sh", "status"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  kafka:
+    image: apache/kafka:3.9.0
+    entrypoint: ["/opt/kafka/bin/kafka-server-start.sh"]
+    command: ["/etc/kafka/hw3-server.properties"]
+    depends_on:
+      zookeeper:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:9092:9092"
+    volumes:
+      - ./kafka/server.properties:/etc/kafka/hw3-server.properties:ro
+      - kafka-data:/var/lib/kafka/data
+    healthcheck:
+      test: ["CMD", "/opt/kafka/bin/kafka-topics.sh", "--bootstrap-server", "kafka:9093", "--list"]
+      interval: 5s
+      timeout: 10s
+      retries: 20
+
+  predictor:
+    profiles: [stream]
+    build: .
+    image: hw3-diabetes-spark:local
+    depends_on:
+      kafka:
+        condition: service_healthy
+    volumes:
+      - .:/app
+      - spark-ivy:/root/.ivy2
+    command:
+      - spark-submit
+      - --packages
+      - org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.8
+      - --repositories
+      - https://repo.maven.apache.org/maven2
+      - /app/streaming.py
+      - --bootstrap-servers
+      - kafka:9093
+
+  producer:
+    profiles: [replay]
+    build: .
+    image: hw3-diabetes-spark:local
+    depends_on:
+      kafka:
+        condition: service_healthy
+    volumes:
+      - .:/app:ro
+    entrypoint: ["python", "/app/produce_health_data.py", "--bootstrap-servers", "kafka:9093"]
+
+  accuracy:
+    profiles: [stream]
+    build: ./accuracy
+    image: hw3-health-accuracy:local
+    depends_on:
+      kafka:
+        condition: service_healthy
+    volumes:
+      - accuracy-state:/state
+    command: ["kafka:9093", "/state"]
+
+volumes:
+  zookeeper-data:
+  zookeeper-log:
+  kafka-data:
+  spark-ivy:
+  accuracy-state:

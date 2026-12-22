@@ -4,9 +4,10 @@ from pathlib import Path
 import pandas as pd
 from sklearn.model_selection import train_test_split
 
+from diabetes_schema import RECORD_ID, TARGET
+
 
 SOURCE_NAME = "diabetes_binary_health_indicators_BRFSS2015.csv"
-TARGET = "Diabetes_binary"
 DEFAULT_OUTPUT = Path(__file__).resolve().parent
 
 
@@ -34,6 +35,15 @@ def main() -> None:
     dataset = pd.read_csv(source)
     if TARGET not in dataset.columns:
         parser.error(f"Expected column {TARGET!r} in {source}")
+
+    # Assign a stable ID from the original row order before splitting.
+    if RECORD_ID in dataset.columns:
+        record_ids = dataset.pop(RECORD_ID)
+        if not pd.api.types.is_integer_dtype(record_ids) or not record_ids.is_unique or (record_ids < 1).any():
+            parser.error(f"Expected unique positive integer IDs in {RECORD_ID!r}")
+    else:
+        record_ids = range(1, len(dataset) + 1)
+    dataset.insert(0, RECORD_ID, record_ids)
 
     offline, online = train_test_split(
         dataset,

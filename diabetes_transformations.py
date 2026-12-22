@@ -1,25 +1,26 @@
+import csv
 from pathlib import Path
 
 from pyspark.ml.feature import VectorAssembler
 from pyspark.sql import DataFrame, SparkSession
-from pyspark.sql.types import DoubleType, StructField, StructType
+from pyspark.sql.types import DoubleType, LongType, StructField, StructType
 
-
-TARGET = "Diabetes_binary"
-FEATURES = [
-    "HighBP", "HighChol", "CholCheck", "BMI", "Smoker", "Stroke",
-    "HeartDiseaseorAttack", "PhysActivity", "Fruits", "Veggies",
-    "HvyAlcoholConsump", "AnyHealthcare", "NoDocbcCost", "GenHlth",
-    "MentHlth", "PhysHlth", "DiffWalk", "Sex", "Age", "Education", "Income",
-]
+from diabetes_schema import FEATURES, RECORD_ID, TARGET
 
 
 def read_diabetes_csv(spark: SparkSession, path: str | Path) -> DataFrame:
-    schema = StructType([StructField(name, DoubleType()) for name in [TARGET, *FEATURES]])
+    path = Path(path).resolve()
+    with path.open(newline="", encoding="utf-8-sig") as source:
+        columns = next(csv.reader(source), [])
+    if columns not in ([TARGET, *FEATURES], [RECORD_ID, TARGET, *FEATURES]):
+        raise ValueError(f"Unexpected diabetes CSV header in {path}: {columns}")
+    schema = StructType([
+        StructField(name, LongType() if name == RECORD_ID else DoubleType()) for name in columns
+    ])
     return (
         spark.read.schema(schema)
         .options(header=True, enforceSchema=False, mode="FAILFAST")
-        .csv(Path(path).resolve().as_uri())
+        .csv(path.as_uri())
         .withColumnRenamed(TARGET, "label")
     )
 

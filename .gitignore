@@ -1,2 +1,4 @@
 .idea/
 __pycache__/
+/artifacts/health-prediction-checkpoint/
+/artifacts/online-prediction-checkpoint/
