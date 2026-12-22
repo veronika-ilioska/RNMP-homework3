@@ -2,7 +2,7 @@
 
 Папката [data](data/) ги содржи оригиналниот CSV, `offline.csv` за обука и валидација и `online.csv` за предвидување. Скриптата `split_diabetes.py` стандардно ги чита и ги запишува CSV-датотеките во оваа папка.
 
-Во [train_validate.ipynb](train_validate.ipynb) се обуката, валидацијата, споредбата по F1 и зачувувањето на избраниот модел. Во [diabetes_transformations.py](diabetes_transformations.py) е функцијата `transform_diabetes`, која ги чита `data/offline.csv` и `data/online.csv` со иста шема и ги претвора 21-те предиктори во Spark векторот `features`.
+Во [train_validate.ipynb](train_validate.ipynb) се обуката, валидацијата, споредбата по F1 и зачувувањето на избраниот модел. Во [diabetes_transformations.py](diabetes_transformations.py), `read_diabetes_csv` го чита CSV-от во Spark DataFrame, а `transform_diabetes` ги претвора 21-те предиктори во векторот `features`.
 
 ## Обука и избор
 
@@ -27,23 +27,31 @@ docker run --rm -p 127.0.0.1:8888:8888 --mount "type=bind,source=$hw3Folder,targ
 Истата трансформација може да ја примените врз `online.csv` во друга Spark апликација со активна `SparkSession`.
 
 ```python
-from diabetes_transformations import transform_diabetes
+from diabetes_transformations import read_diabetes_csv, transform_diabetes
 
-online_features = transform_diabetes(spark, "data/online.csv")
+online_features = transform_diabetes(read_diabetes_csv(spark, "data/online.csv"))
 ```
 
 ## Извршување од терминал
 
 ```powershell
-docker run --rm --mount "type=bind,source=$hw3Folder,target=/app" hw3-diabetes-spark:local python spark_diabetes.py train
-docker run --rm --mount "type=bind,source=$hw3Folder,target=/app" hw3-diabetes-spark:local python spark_diabetes.py predict
+$hw3Folder = Join-Path $env:USERPROFILE 'Desktop/hw3-231035'
+docker build -t hw3-diabetes-spark:local "$hw3Folder"
+docker run --rm --mount "type=bind,source=$hw3Folder,target=/app" hw3-diabetes-spark:local jupyter nbconvert --execute --to notebook --ExecutePreprocessor.timeout=1200 --output-dir=/tmp train_validate.ipynb
+docker run --rm --mount "type=bind,source=$hw3Folder,target=/app" hw3-diabetes-spark:local python spark_diabetes.py
 ```
 
-`train` го извршува notebook-от. `predict` го вчитува зачуваниот pipeline и го прикажува бројот на предвидувања по класа за `online.csv`. За друга влезна патека користете `predict --online <path>`.
+Првата команда го извршува notebook-от и ги зачувува моделот и метриките во `artifacts/`. Втората го вчитува моделот и го прикажува бројот на предвидувања по класа за `data/online.csv`.
+
+Ако треба да ја регенерирате 80/20 поделбата, извршете ја командата подолу пред обуката.
+
+```powershell
+docker run --rm --mount "type=bind,source=$hw3Folder,target=/app" hw3-diabetes-spark:local python split_diabetes.py
+```
 
 ## Локален MLflow
 
-Секој кандидат има посебен run со параметри, F1, precision, recall и броеви од матрицата на конфузија. Избраниот pipeline е регистриран како `brfss2015-diabetes-classifier`. Во истата PowerShell сесија стартувајте го MLflow и отворете [localhost:5000](http://localhost:5000).
+Секој кандидат има посебен run со хиперпараметри и F1. Избраниот pipeline е регистриран како `brfss2015-diabetes-classifier`. Во истата PowerShell сесија стартувајте го MLflow и отворете [localhost:5000](http://localhost:5000).
 
 ```powershell
 docker run --rm -p 127.0.0.1:5000:5000 --mount "type=bind,source=$hw3Folder,target=/app" hw3-diabetes-spark:local mlflow server --backend-store-uri sqlite:////app/artifacts/mlflow.db --no-serve-artifacts --host 0.0.0.0 --port 5000
@@ -57,7 +65,7 @@ docker run --rm -p 127.0.0.1:5000:5000 --mount "type=bind,source=$hw3Folder,targ
 
 ### Стартување на сервисите
 
-Стартувајте го Docker Desktop. Скриптата ги креира Kafka topics, а producer-от ги праќа записите од `data/online.csv` откако ќе се стартуваат Spark и Kafka Streams.
+Стартувајте го Docker Desktop и обучете го моделот пред да го стартувате Spark потокот. Скриптата ги креира Kafka topics, а producer-от ги праќа записите од `data/online.csv` откако ќе се стартуваат Spark и Kafka Streams.
 
 ```bash
 cd ~/Desktop/hw3-231035

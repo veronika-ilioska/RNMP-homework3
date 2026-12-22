@@ -11,15 +11,12 @@ from diabetes_transformations import read_diabetes_csv
 
 
 ARTIFACTS = Path("artifacts")
-EXPERIMENT = "Diabetes classification"
-REGISTERED_MODEL = "diabetes-classifier"
-
 
 def configure_tracking():
     ARTIFACTS.mkdir(exist_ok=True)
 
     mlflow.set_tracking_uri("sqlite:///artifacts/mlflow.db")
-    mlflow.set_experiment(EXPERIMENT)
+    mlflow.set_experiment("Diabetes classification")
 
 
 def publish_results(pipeline, summary):
@@ -35,7 +32,7 @@ def publish_results(pipeline, summary):
 
         registered = mlflow.register_model(
             logged.model_uri,
-            REGISTERED_MODEL
+            "diabetes-classifier"
         )
 
     registration = {
