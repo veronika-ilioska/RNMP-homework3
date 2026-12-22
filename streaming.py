@@ -6,9 +6,19 @@ from pyspark.ml import PipelineModel
 from pyspark.sql import DataFrame, functions as F
 from pyspark.sql.types import DoubleType, LongType, StructField, StructType
 
-from diabetes_schema import FEATURES, HEALTH_DATA, HEALTH_PREDICTIONS, RECORD_ID
 from spark_diabetes import ARTIFACTS, create_spark_session
 
+
+RECORD_ID = "record_id"
+FEATURES = [
+    "HighBP", "HighChol", "CholCheck", "BMI", "Smoker", "Stroke",
+    "HeartDiseaseorAttack", "PhysActivity", "Fruits", "Veggies",
+    "HvyAlcoholConsump", "AnyHealthcare", "NoDocbcCost", "GenHlth",
+    "MentHlth", "PhysHlth", "DiffWalk", "Sex", "Age", "Education", "Income",
+]
+
+HEALTH_DATA = "health_data"
+HEALTH_PREDICTIONS = "health_data_predicted"
 
 RECORD_SCHEMA = StructType([
     StructField(RECORD_ID, LongType()),

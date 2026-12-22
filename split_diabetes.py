@@ -4,11 +4,10 @@ from pathlib import Path
 import pandas as pd
 from sklearn.model_selection import train_test_split
 
-from diabetes_schema import RECORD_ID, TARGET
-
-
+RECORD_ID = "record_id"
+TARGET = "Diabetes_binary"
 SOURCE_NAME = "diabetes_binary_health_indicators_BRFSS2015.csv"
-DEFAULT_OUTPUT = Path(__file__).resolve().parent
+DEFAULT_OUTPUT = Path(__file__).resolve().parent / "data"
 
 
 def main() -> None:
@@ -17,7 +16,7 @@ def main() -> None:
         "source",
         type=Path,
         nargs="?",
-        help="Path to the source CSV or downloaded directory. Defaults to the CSV next to this script, or KaggleHub.",
+        help="Path to the source CSV or downloaded directory. Defaults to the source CSV in data/, or KaggleHub.",
     )
     parser.add_argument("--output-dir", type=Path, default=DEFAULT_OUTPUT, help="Directory for both output CSVs.")
     args = parser.parse_args()

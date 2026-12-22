@@ -1,6 +1,8 @@
 # Домашна работа 3 · Apache Spark и MLflow
 
-Во [train_validate.ipynb](train_validate.ipynb) се обуката, валидацијата, споредбата по F1 и зачувувањето на избраниот модел. Во [diabetes_transformations.py](diabetes_transformations.py) е функцијата `transform_diabetes`, која ги чита `offline.csv` и `online.csv` со иста шема и ги претвора 21-те предиктори во Spark векторот `features`.
+Папката [data](data/) ги содржи оригиналниот CSV, `offline.csv` за обука и валидација и `online.csv` за предвидување. Скриптата `split_diabetes.py` стандардно ги чита и ги запишува CSV-датотеките во оваа папка.
+
+Во [train_validate.ipynb](train_validate.ipynb) се обуката, валидацијата, споредбата по F1 и зачувувањето на избраниот модел. Во [diabetes_transformations.py](diabetes_transformations.py) е функцијата `transform_diabetes`, која ги чита `data/offline.csv` и `data/online.csv` со иста шема и ги претвора 21-те предиктори во Spark векторот `features`.
 
 ## Обука и избор
 
@@ -27,7 +29,7 @@ docker run --rm -p 127.0.0.1:8888:8888 --mount "type=bind,source=$hw3Folder,targ
 ```python
 from diabetes_transformations import transform_diabetes
 
-online_features = transform_diabetes(spark, "online.csv")
+online_features = transform_diabetes(spark, "data/online.csv")
 ```
 
 ## Извршување од терминал
@@ -55,7 +57,7 @@ docker run --rm -p 127.0.0.1:5000:5000 --mount "type=bind,source=$hw3Folder,targ
 
 ### Стартување на сервисите
 
-Стартувајте го Docker Desktop. Скриптата ги креира Kafka topics, а producer-от ги праќа записите од `online.csv` откако ќе се стартуваат Spark и Kafka Streams.
+Стартувајте го Docker Desktop. Скриптата ги креира Kafka topics, а producer-от ги праќа записите од `data/online.csv` откако ќе се стартуваат Spark и Kafka Streams.
 
 ```bash
 cd ~/Desktop/hw3-231035
