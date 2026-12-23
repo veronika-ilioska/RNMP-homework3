@@ -19,35 +19,6 @@ def configure_tracking():
     mlflow.set_experiment("Diabetes classification")
 
 
-def publish_results(pipeline, summary):
-
-    with mlflow.start_run(run_id=summary["best"]["run_id"]):
-
-        mlflow.set_tag("selected", "true")
-
-        logged = mlflow.spark.log_model(
-            pipeline,
-            artifact_path="model"
-        )
-
-        registered = mlflow.register_model(
-            logged.model_uri,
-            "diabetes-classifier"
-        )
-
-    registration = {
-        "name": registered.name,
-        "version": registered.version
-    }
-
-    summary["registered_model"] = registration
-
-    with open(ARTIFACTS / "results.json", "w") as f:
-        json.dump(summary, f, indent=2)
-
-    return registration
-
-
 def create_spark_session():
     return SparkSession.builder \
         .appName("DiabetesClassification") \

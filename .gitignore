@@ -2,3 +2,6 @@
 __pycache__/
 /artifacts/health-prediction-checkpoint/
 /artifacts/online-prediction-checkpoint/
+.ipynb_checkpoints
+anaconda_projects
+accuracy

@@ -21,7 +21,7 @@ services:
       zookeeper:
         condition: service_healthy
     ports:
-      - "127.0.0.1:9092:9092"
+      - "9092:9092"
     volumes:
       - ./kafka/server.properties:/etc/kafka/hw3-server.properties:ro
       - kafka-data:/var/lib/kafka/data
@@ -35,6 +35,8 @@ services:
     profiles: [stream]
     build: .
     image: hw3-diabetes-spark:local
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: "kafka:9093"
     depends_on:
       kafka:
         condition: service_healthy
@@ -48,19 +50,19 @@ services:
       - --repositories
       - https://repo.maven.apache.org/maven2
       - /app/streaming.py
-      - --bootstrap-servers
-      - kafka:9093
 
   producer:
     profiles: [replay]
     build: .
     image: hw3-diabetes-spark:local
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: "kafka:9093"
     depends_on:
       kafka:
         condition: service_healthy
     volumes:
       - .:/app:ro
-    entrypoint: ["python", "/app/produce_health_data.py", "--bootstrap-servers", "kafka:9093"]
+    entrypoint: ["python", "/app/produce_health_data.py"]
 
   accuracy:
     profiles: [stream]
