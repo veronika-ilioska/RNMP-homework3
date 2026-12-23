@@ -4,4 +4,3 @@ __pycache__/
 /artifacts/online-prediction-checkpoint/
 .ipynb_checkpoints
 anaconda_projects
-accuracy
